@@ -58,16 +58,16 @@ AppDelegate.m
 
 ### 三 StoryBoard->StoryBoard切换和传值
 
-![图例1](http://blog.zlcode.com/wp-content/uploads/2016/05/storyboard-viewcontroller-value-1.png)
+![图例1](https://github.com/BranPeng/StoryBoard/blob/master/deliverValue.png)
 
 ##### 1 视图切换
 方法一：
 
-![图例2](http://blog.zlcode.com/wp-content/uploads/2016/05/storyboard-viewcontroller-value-2.png)
+![图例2](https://github.com/BranPeng/StoryBoard/blob/master/deliverValue1.png)
 
 方法二：
 
-![图例4](http://blog.zlcode.com/wp-content/uploads/2016/05/storyboard-viewcontroller-value-4.png)
+![图例4](https://github.com/BranPeng/StoryBoard/blob/master/deliverValue2.png)
 
 ```
 // StoryBoard 跳转到 StoryBoard
@@ -116,7 +116,7 @@ self视图控制器是用StoryBoard创建的
 
 ### 五 Code视图控制器->StoryBoard切换和传值（Xib视图控制器原理一样）
 
-![图例3](http://blog.zlcode.com/wp-content/uploads/2016/05/storyboard-viewcontroller-value-3.png)
+![图例3](https://github.com/BranPeng/StoryBoard/blob/master/deliverValue3.png)
 
 self视图控制器是用Code（Xib）创建的
 
