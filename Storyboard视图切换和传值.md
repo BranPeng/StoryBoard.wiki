@@ -132,5 +132,5 @@ self视图控制器是用Code（Xib）创建的
 }
 ```
 
-[完整工程代码下载](https://github.com/YiQieSuiYuan/StoryboardTips/tree/master/StoryboardViewcontrollerValue)
+[完整工程代码下载](https://github.com/BranPeng/StoryBoard/tree/master/StoryboardViewcontrollerValue)
 
