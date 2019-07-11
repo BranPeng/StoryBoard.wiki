@@ -98,7 +98,7 @@
 那么，我们可以利用AutoLayout的约束对UIView做相应的动画处理，可以满足我下我们app的简单需求。
 
 **1.先看一下需求图**  
- ![](https://github.com/minggo620/iOSConstraintAnimation/blob/master/picture/picture1.png?raw=true)  
+ ![](https://github.com/BranPeng/StoryBoard/blob/master/picture/picture1.png?raw=true)  
 **2.图上的需求点如下**  
   + 用户头像的颜色条从头像边缘延伸.  
   + 用户的昵称在颜色调延伸之后渐变出现。  
@@ -115,7 +115,7 @@
 #### Step Process：  
 
 1. 布局页面在Xcode中拉上外边距约束。  
-![](https://github.com/minggo620/iOSConstraintAnimation/blob/master/picture/picture2.png?raw=true)   
+![](https://github.com/BranPeng/StoryBoard/blob/master/picture/picture2.png?raw=true)   
 2. 代码中初始化3条颜色条的位置关系。
 	
     	-(void)initUI{
@@ -136,10 +136,10 @@
     	}  
 3. 在`viewDidAppear`调用动画，注意要在viewDidLoad之后调用。    
 
-![](https://github.com/minggo620/iOSConstraintAnimation/blob/master/picture/picture3.png?raw=true)    
+![](https://github.com/BranPeng/StoryBoard/blob/master/picture/picture3.png?raw=true)    
 
 4. 最终实现的效果图如下：  
-![](https://github.com/minggo620/iOSConstraintAnimation/blob/master/picture/constraintAnimation.gif?raw=true) 
+![](https://github.com/BranPeng/StoryBoard/blob/master/picture/constraintAnimation.gif?raw=true) 
 
 #### [Demo代码地址]() 
 
