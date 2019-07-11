@@ -6,6 +6,8 @@
 而在ipad中，有push，modal，popover，replace和custom五种不同的类型。
 ```
 
+### Storyboard 自定义转场动画(Objective-c)
+
 #### 1 自定义DetailStoryboardSegue类继承于UIStoryboardSegue
 
 ```
@@ -75,3 +77,13 @@
 #### 3 代码
 
 [demo](https://github.com/BranPeng/StoryBoard/tree/master/StoryboardCustomTransformAnimation)
+
+### Storyboard 自定义转场动画(Swift)
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/transform.png)
+
+**转场选择Custom 创建转场类继承 UIStoryboardSegue**
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/transform1.png)
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/transform2.jpeg)
