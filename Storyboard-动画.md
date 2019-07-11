@@ -6,7 +6,12 @@
 而在ipad中，有push，modal，popover，replace和custom五种不同的类型。
 ```
 
+
+
 ### Storyboard 自定义转场动画(Objective-c)
+
+
+
 
 #### 1 自定义DetailStoryboardSegue类继承于UIStoryboardSegue
 
@@ -78,7 +83,15 @@
 
 [demo](https://github.com/BranPeng/StoryBoard/tree/master/StoryboardCustomTransformAnimation)
 
+
+
+
+
 ### Storyboard 自定义转场动画(Swift)
+
+
+
+
 
 ![](https://github.com/BranPeng/StoryBoard/blob/master/images/transform.png)
 
@@ -88,9 +101,18 @@
 
 ![](https://github.com/BranPeng/StoryBoard/blob/master/images/transform2.jpeg)
 
+
+
+
 ## 二、Storyboard Constraint（约束） 动画
 
+
+
+
 ### 约束动画(OC)
+
+
+
 
 #### Sense：
 以前写iOS的view动画，都在代码上直接实现，如放大缩小、转移、旋转等等。现在使用了`Storyboard`布局后，多是对`IUView`进行`AutoLayout`的约束，然而再在代码中对`UIView`的frame进行改修实现动画显得累赘还可能因为约束被破坏引发不可预知的布局错乱。
@@ -141,5 +163,9 @@
 4. 最终实现的效果图如下：  
 ![](https://github.com/BranPeng/StoryBoard/blob/master/picture/constraintAnimation.gif?raw=true) 
 
-#### [Demo代码地址]() 
+#### [Demo代码地址](https://github.com/BranPeng/StoryBoard/tree/master/ConstraintAnimation) 
+
+
+
+### 约束动画(Swift)
 
