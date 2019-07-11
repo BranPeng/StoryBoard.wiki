@@ -1,4 +1,4 @@
-### 一、Storyboard 自定义转场动画
+## 一、Storyboard 自定义转场动画
 
 ```
 在storyboard中，segue有几种不同的类型，在iphone和ipad的开发中，segue的类型是不同的。
@@ -70,3 +70,4 @@
 
 #### 2 在Storyboard中设置
 
+![](https://github.com/BranPeng/StoryBoard/blob/master/customTranform.png)
