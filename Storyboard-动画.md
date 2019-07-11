@@ -170,3 +170,69 @@
 ### 约束动画(Swift)
 
 首先展示下动画效果
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint.gif)
+
+好了，我们开始一步步实现这个动画
+
+首先拖动2个View到ViewController上，设置各自的约束，然后拖一个UISwitch放在界面下方，方便控制动画
+
+红色View的约束如下
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint1.png)
+
+蓝色View的约束如下：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint2.png)
+
+现在我们需要红色的View可以扩充到全屏，那么接下来我们需要添加一个约束，就是红色View到父View的右侧约束
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint3.png)
+
+再设置下约束的优先级为High
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint4.png)
+
+接下来我们需要降低蓝色View的右侧约束的优先级，这样才可以让红色View可以扩充到父View
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint5.png)
+
+同样设置优先级成High
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint6.png)
+
+然后把这个2个约束都拖到代码里面
+
+```
+@IBOutlet weak var redViewToViewConstraint: NSLayoutConstraint!
+@IBOutlet weak var blueViewTrailingConstraint: NSLayoutConstraint!
+```
+
+接下来设置动画，我们需要将红色View右侧约束变成0，同时需要降低蓝色View右侧约束的优先级
+
+这里有个示意图，大致画了一下，大家随便看看下吧
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/constraint7.png)
+
+```
+func updateConstraintsForMode(isOn : Bool)
+ {
+    if (isOn) {
+      self.redViewToViewConstraint.constant = 0
+      self.blueViewTrailingConstraint.priority = UILayoutPriorityDefaultHigh - 1
+    } else {
+      self.blueViewTrailingConstraint.priority = UILayoutPriorityDefaultHigh + 1
+    }
+ }
+```
+
+最后将UISwitch的Action拖进代码，加上启用动画代码，就完成啦
+
+```
+@IBAction func switchAction(sender: UISwitch) {
+    updateConstraintsForMode(sender.on)
+    UIView.animateWithDuration(1.0) { () -> Void in
+      self.view.layoutIfNeeded()
+    }
+ }
+```
