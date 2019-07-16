@@ -130,6 +130,160 @@ class MyCustomView: UIView {
 
 把自定义 `IBDesignable` 视图和视图里的 `IBInspectable` 属性结合在一起，你能干点啥？作为一个例子，让我们更新老式经典 [Apple folklore](http://www.folklore.org/StoryView.py?story=Calculator_Construction_Set.txt)：在“Steve Jobs Roll Your Own Calculator Construction Set”，Xcode 6 的风格：
 
-![Calculator Construction Set](/assets/IBInspectable-CCS-6971abb88388922afc99241875db6e001072c46bf26983db524136550ba979b5.gif)
-
 现在你差不多已经眼见为实了，那让我们来看看更多的图片吧。*你*用这些强大的新工具创造了什么？把你的 `IBInspectable` 或 `IBDesignable` 创作加上话题 `＃IBInspectable` [po 成一张图片](https://twitter.com/share?hashtags=IBInspectable)，我们都可以看看还可以学到些什么。
+
+比如，在Storyboard中给按钮加圆角、边框什么的，`User Defined Runtime Attributes`可能是这个样子的：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/reference3.png)
+
+上图是用户自定义的运行时属性的使用，而`IBInspectable`属性提供了一种新的方式。
+
+创建一个自定义的`UIButton`:
+
+**.h文件**
+
+```
+#import <UIKit/UIKit.h>
+
+IB_DESIGNABLE
+@interface MyDrawButton : UIButton
+
+@property (nonatomic) IBInspectable UIColor *fillColor;           //填充颜色
+@property (nonatomic) IBInspectable NSInteger lineWidth;          //线的宽度
+@property (nonatomic) IBInspectable NSInteger cornerRadius;       //圆角弧度
+@property (nonatomic) IBInspectable NSInteger borderWidth;        //边框宽度
+
+@end
+```
+
+**.m文件**
+
+```
+#import "MyDrawButton.h"
+#import <pop/POP.h>
+
+@implementation MyDrawButton
+
+- (void)drawRect:(CGRect)rect {
+    CGContextRef context=UIGraphicsGetCurrentContext();
+    CGRect myFrame=self.bounds;
+    CGContextSetLineWidth(context, _lineWidth);
+    CGRectInset(myFrame, 5, 5);
+    [_fillColor set];
+    UIRectFrame(myFrame);
+    
+    self.layer.cornerRadius=_cornerRadius;
+    self.layer.borderWidth=_borderWidth;
+    self.layer.borderColor=_fillColor.CGColor;
+    
+    [self addTarget:self action:@selector(scaleToSmall)
+   forControlEvents:UIControlEventTouchDown | UIControlEventTouchDragEnter];
+    [self addTarget:self action:@selector(scaleAnimation)
+   forControlEvents:UIControlEventTouchUpInside];
+    [self addTarget:self action:@selector(scaleToDefault)
+   forControlEvents:UIControlEventTouchDragExit];
+    
+}
+- (void)scaleToSmall
+{
+    POPBasicAnimation *scaleAnimation = [POPBasicAnimation animationWithPropertyNamed:kPOPLayerScaleXY];
+    scaleAnimation.toValue = [NSValue valueWithCGSize:CGSizeMake(0.95f, 0.95f)];
+    [self.layer pop_addAnimation:scaleAnimation forKey:@"layerScaleSmallAnimation"];
+}
+- (void)scaleAnimation
+{
+    POPSpringAnimation *scaleAnimation = [POPSpringAnimation animationWithPropertyNamed:kPOPLayerScaleXY];
+    scaleAnimation.velocity = [NSValue valueWithCGSize:CGSizeMake(2.f, 2.f)];
+    scaleAnimation.toValue = [NSValue valueWithCGSize:CGSizeMake(1.f, 1.f)];
+    scaleAnimation.springBounciness = 25.0f;
+    [self.layer pop_addAnimation:scaleAnimation forKey:@"layerScaleSpringAnimation"];
+    
+}
+- (void)scaleToDefault
+{
+    POPBasicAnimation *scaleAnimation = [POPBasicAnimation animationWithPropertyNamed:kPOPLayerScaleXY];
+    scaleAnimation.toValue = [NSValue valueWithCGSize:CGSizeMake(1.f, 1.f)];
+    [self.layer pop_addAnimation:scaleAnimation forKey:@"layerScaleDefaultAnimation"];
+}
+@end
+```
+
+storyboard中的`UIButton`只需继承自它，然后就可以在`Attributes Inspector`中看到这些属性：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/reference4.png)
+
+给相应的属性设值就有效果了。而上面给自定义按钮添加了点击动画，只要继承自这个自定义按钮都会有`点击动画`，其效果是这样的：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/reference5.gif)
+
+### User Defined Runtime Attributes
+
+上面图中最后两个是自定义关联的运行时属性，
+
+比如`layer.colorFromUIColor`,只需新建一个`CALayer`的`Category`：
+
+**.h文件**
+
+```
+@interface CALayer (Addition)
+
+@property(nonatomic,strong) UIColor *colorFromUIColor;
+
+-(void)setColorFromUIColor:(UIColor *)color;
+
+@end
+```
+
+**.m文件**
+
+```
+#import "CALayer+Addition.h"
+#import <objc/runtime.h>
+
+@implementation CALayer (Addition)
+@dynamic colorFromUIColor;
+
+-(UIColor *)colorFromUIColor
+{
+    return objc_getAssociatedObject(self, @selector(colorFromUIColor));
+}
+-(void)setColorFromUIColor:(UIColor *)color
+{
+    objc_setAssociatedObject(self, @selector(colorFromUIColor), color, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    [self setColorFromUI:self.colorFromUIColor];
+}
+-(void)setColorFromUI:(UIColor *)color
+{
+    self.borderColor=color.CGColor;
+}
+@end
+```
+
+这样设置就ok了，然后在`User Defined Runtime Attributes`中就可以设置`colorFromUIColor`这个属性了。
+
+而自定义runtime属性`bindingAnimationType`来自[FastAnimationWithPOP](https://github.com/WilliamZang/FastAnimationWithPOP),配置相关属性运行可以直接得到如下效果：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/reference6.gif)
+
+**配置：**
+
+导入pop、FastAnimationWithPOP:
+
+```
+pod 'pop', '~> 1.0.9'
+pod 'FastAnimationWithPOP', '~> 0.0.2'
+```
+
+然后在`Identity Inspector`中配置控件的`用户自定义运行时属性`：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/images/reference7.jpeg)
+
+控制好`animationType`和`delay`就得到了上面的效果，自己不需要写一句代码！有没有很nice! 反正我最开始用的时候兴奋极了 ~ ~
+
+### UIStackView
+
+iOS9之后出来的`UIStackView`比较特别，对于自动布局这块非常方便，它可以快速地在垂直或水平排布多个subview，最有用的就是它会自动为每个subview创建和添加Auto Layout constraints。当然你可以控制subview的大小和位置。可以通过选项配置subview的大小、排布以及彼此间的间距。具体细节见[iOS 9: UIStackView入门](http://www.cocoachina.com/articles/12233)
+
+至于兼容iOS9之前版本，推荐使用[FDStackView](https://github.com/forkingdog/FDStackView)，兼容UIStackView iOS9之前版本，同样的，也可以使用`storyboard`，非常好！
+[FDStackView Part1](http://blog.wtlucky.com/blog/2015/10/09/fdstackview-downward-compatible-uistackview-part-1/)、[FDStackView Part2](http://blog.wtlucky.com/blog/2016/01/19/fdstackview-downward-compatible-uistackview-part-2/)、[FDStackView Part3](http://blog.wtlucky.com/blog/2016/02/04/fdstackview-downward-compatible-uistackview-part-3/)这三篇文章是作者分析`FDStackView`的设计实现过程，有兴趣可以看一下。
+
