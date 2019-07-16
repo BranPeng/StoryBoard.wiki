@@ -116,6 +116,6 @@ class MyCustomView: UIView {
   * `prepareForInterfaceBuilder()`：此方法与你代码的其余部分一起编译，但只有当视图正在准备在 Interface Builder 显示时执行。
   * `TARGET_INTERFACE_BUILDER`：`#if TARGET_INTERFACE_BUILDER` 预处理宏在 Objective-C 或 Swift 下都是工作的，它会视情况 
   编译正确代码：
- *  ```
+  ```
   #if !TARGET_INTERFACE_BUILDER
   ```
