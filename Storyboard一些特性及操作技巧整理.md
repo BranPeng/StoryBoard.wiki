@@ -116,6 +116,20 @@ class MyCustomView: UIView {
   * `prepareForInterfaceBuilder()`：此方法与你代码的其余部分一起编译，但只有当视图正在准备在 Interface Builder 显示时执行。
   * `TARGET_INTERFACE_BUILDER`：`#if TARGET_INTERFACE_BUILDER` 预处理宏在 Objective-C 或 Swift 下都是工作的，它会视情况 
   编译正确代码：
-    ```
+  ```
     #if !TARGET_INTERFACE_BUILDER
-    ```
+  ```
+
+```
+// this code will run in the app itself
+#else // this code will execute only in IB #endif
+```
+
+
+## IBCalculatorConstructorSet
+
+把自定义 `IBDesignable` 视图和视图里的 `IBInspectable` 属性结合在一起，你能干点啥？作为一个例子，让我们更新老式经典 [Apple folklore](http://www.folklore.org/StoryView.py?story=Calculator_Construction_Set.txt)：在“Steve Jobs Roll Your Own Calculator Construction Set”，Xcode 6 的风格：
+
+![Calculator Construction Set](/assets/IBInspectable-CCS-6971abb88388922afc99241875db6e001072c46bf26983db524136550ba979b5.gif)
+
+现在你差不多已经眼见为实了，那让我们来看看更多的图片吧。*你*用这些强大的新工具创造了什么？把你的 `IBInspectable` 或 `IBDesignable` 创作加上话题 `＃IBInspectable` [po 成一张图片](https://twitter.com/share?hashtags=IBInspectable)，我们都可以看看还可以学到些什么。
