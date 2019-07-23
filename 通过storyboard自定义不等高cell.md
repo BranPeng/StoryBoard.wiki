@@ -321,7 +321,7 @@ cell.text_label.preferredMaxLayoutWidth= [UIScreenmainScreen].bounds.size.width-
 
 通过前面的学习，我们知道`- tableView:heightForRowAtIndexPath:`这个方法调用非常频繁，出于程序性能方面的考虑，我们还需要对其做相应的优化工作。
 
-1、优化`- tableView:heightForRowAtIndexPath:`方法中的cell
+#### 1、优化`- tableView:heightForRowAtIndexPath:`方法中的cell
 
 我们之所以要在`- tableView:heightForRowAtIndexPath:`方法中创建cell，目的是为了临时给其传递数据，能提前计算其内部子控件的frame。
 
@@ -367,3 +367,119 @@ ESStatusCell *cell;
   returncellHeight;
 }
 ```
+
+我们再来打印一下cell的内存地址：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/cellImages/cell20.png)
+
+其实只有一份cell
+
+虽然还是打印了很多，但是从内存地址来看，其实这些cell都是同一个，这样就达到了一个性能优化的目的。
+
+#### 2、优化`- tableView:heightForRowAtIndexPath:`方法
+
+从之前的打印结果来看，`- tableView:heightForRowAtIndexPath:`方法调用非常的频繁，每个cell都最少要调用一次，有些cell甚至会反复调用。那么，为什么要调用这么多次呢？这个还得从tableView的contentSize说起。
+
+我们都知道，苹果做事情是很注重用户体验的。从前面的动图我们能看出，每次tableView出现以后，屏幕右边会出来一个垂直的滚动条，用户可以通过这个滚动条大致知道后面还有多少数据。而屏幕上滚动条的长短又跟tableView的contentSize有关。频繁的调用`- tableView:heightForRowAtIndexPath:`方法，其目的就是为了设置tableView的contentSize。
+
+这样做，用户体验看起来是不错，不过，当tableView有很多分组，且每组又有很多行时，那么这个方法的调用频率将是非常可观的。有时候一个App打开以后，屏幕会先出现白屏，然后再加载tableView的数据，或多或少是因为这个原因。苹果也意识到了这个问题，所以后来就推出了自动估算技术。
+
+自动估算技术既可以保证App加载时给tableView设置合适的contentSize，又能解决程序性能问题。接下来我们将研究一下自动估算技术。
+
+我们在本文中间提到过，在设置tableView的`estimatedRowHeight`属性的值时，只要大于0就可以，其实这个值的设置也是有一定技巧的。通常情况下，我们会给这个属性赋值44，因为系统的cell默认高度就是44。但是，作为本项目而言，我们完全可以将它的值设大一点。
+
+我们先通过打印了解一下，在未设置`estimatedRowHeight`属性值时的情况：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/cellImages/cell21.png)
+
+从结果上看，打印是非常之多。我们再来看一下，将`estimatedRowHeight`属性的值设置为44以后的情况：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/cellImages/cell22.png)
+
+只有9条数据  
+从打印结果来看，打印明显减少了，只有9条。我们再来看一下，将`estimatedRowHeight`属性的值设置为100以后的情况：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/cellImages/cell23.png)
+
+打印结果更少了，只有7条数据。我们再来看一下，将`estimatedRowHeight`属性的值设置为200以后的情况：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/cellImages/cell24.png)
+
+我们看到，打印结果只剩5条了。我们再来看一下，将`estimatedRowHeight`属性的值设置为1000以后的情况：
+
+![](https://github.com/BranPeng/StoryBoard/blob/master/cellImages/cell25.png)
+
+我之所以如此执着于打印，并不是因为我是打印狂魔，更不是为了凑篇幅，而是为了说明问题。没有发现，我每次上打印截图的时候，都把控制器屏幕一起截在内？其实，这个estimatedRowHeight属性的值是跟我们的屏幕高度，以及tableView上面cell的实际高度有关的！
+
+我用的模拟器是iPhone 6s，它的屏幕高度为667，而屏幕上现在能看到的cell数量刚好是5个。我们第一次设置estimatedRowHeight属性的值是44，667 / 44 = 15.1，理论上讲，应该会打印16条信息，但是因为我们的tableView总共只有9条cell，因此只打印9条信息。第二次我们设置estimatedRowHeight属性的值为100以后，屏幕打印出7条信息，是因为667 / 100 = 6.67，所以打印7条信息。但是，只要我们estimatedRowHeight属性的值大于667 / 5 = 133.4以后，控制台打印出来的信息永远都只有5条，那是因为我们我们屏幕上现在显示的刚好是5条。
+
+通过上面的分析，我们可以得出这样一个结论：**合理的设置`estimatedRowHeight`属性的值，可以有效减少`- tableView:heightForRowAtIndexPath:`方法的调用次数，从而达到优化程序性能的目的。但是，这个属性值的大小与屏幕高度，以及cell的实际高度相关，既不是越小越好，也不是越大越好。**
+
+除了可以通过tableView的`estimatedRowHeight`属性实现自动估算技术之外，还可以实现代理的`- tableView: estimatedHeightForRowAtIndexPath:`方法达到同样的目的。
+
+#### 3、优化计算cell高度的设计方案
+
+我们的代码还有另外一个问题。回想一下我们之前所学到的知识，就是一个控件内部私有的属性，最好是声明在类扩展中，不要暴露在外面。但是，我们在上面计算cell高度时，恰恰违反了这个原则。为了能在控制器中拿到视图内部的相关控件，我们将ESStatusCell的私有属性移到了ESStatusCell.h文件中，这样做是不安全的。为此，我们必须想一个办法，在既不违反设计原则的情况下，又能让外面获取cell的真实高度。
+
+解决案是，把计算cell真实高度的那部分代码封装在ESStatusCell这个类里面，然后再将计算结果返回，以供外界调用。具体操作是，在ESStatusCell.h文件中声明一个cellHeight属性，然后在ESStatusCell.m文件中重写cellHeight的getter方法，最后，控制器可以通过访问cell的cellHeight属性获取相应的结果。
+
+所以，ESStatusCell.h文件最终的代码应该是：
+
+```
+@classESStatus;
+
+@interface ESStatusCell:UITableViewCell
+
+/** 用于接收来自控制器传入的模型数据 */
+@property(strong,nonatomic) ESStatus *status;// 模型属性
+
+// 提供计算cell高度的借口
+@property(assign,nonatomic) CGFloat cellHeight;
+
+@end
+```
+
+重写cellHeight的`getter`方法：
+
+```
+// 返回cell的高度。因为- tableView:heightForRowAtIndexPath:方法的关系，这个调用也很频繁
+- (CGFloat)cellHeight {// 计算文字控件的最大宽度// 
+  self.text_label.preferredMaxLayoutWidth = [UIScreen mainScreen].bounds.size.width - 20;
+  // 强制刷新
+  [selflayoutIfNeeded];
+  // 计算cell的高度
+  CGFloat cellHeight =0;
+  if(self.status.picture) {// 如果微博有配图
+    cellHeight =CGRectGetMaxY(self.pictureImageView.frame) +10;// 微博配图控件的最大y值加上10间距就是cell的高度
+  }else{// 如果没有微博配图
+    cellHeight =CGRectGetMaxY(self.text_label.frame) +10;// 微博文本控件的最大y值加上10间距就是cell的高度
+  }
+  
+  returncellHeight;
+}
+```
+
+不过要注意，因为`- tableView:heightForRowAtIndexPath:`方法的关系，`- cellHeight`这个方法的调用也很频繁，而计算微博文本控件的最大宽度只需要计算一次，所以可以考虑将其放在`- awakeFromNib`方法中执行：
+
+```
+- (void)awakeFromNib {// 计算文字控件的最大宽度
+  self.text_label.preferredMaxLayoutWidth= [UIScreenmainScreen].bounds.size.width-20;
+}
+```
+
+* `tableView:heightForRowAtIndexPath:`方法在外面通过访问cell的`cellHeight`属性，获取cell的真实高度：
+
+```
+ESStatusCell *cell;
+
+// 返回cell的高度
+- (CGFloat)tableView:(UITableView*)tableView heightForRowAtIndexPath:(NSIndexPath*)indexPath {
+  if(cell ==nil) {
+    // 拿到indexPath.row这行cell对应的模型，借助模型获取cell内部子控件的高度
+    cell = [tableView dequeueReusableCellWithIdentifier:ID];    
+  }    
+  cell.status=self.statusArr[indexPath.row];
+  returncell.cellHeight;// 返回cell的高度
+}
+```
+
